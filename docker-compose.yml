@@ -1,0 +1,23 @@
+# Host networking keeps the server on the loopback address (ADDR) and lets it reach the mail server on port 25.
+services:
+  web:
+    image: aminettefagh-web:latest
+    container_name: aminettefagh-web
+    network_mode: host
+    environment:
+      ADDR: 127.0.0.1:18980
+      SMTP_ADDR: 5.56.132.229:25 # the public address, so the SPF check passes
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 48m
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, /site, -health]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "2" }
