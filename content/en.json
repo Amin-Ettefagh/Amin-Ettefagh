@@ -8,7 +8,7 @@
   "name": "Amin Ettefagh",
   "role": "Software Engineer",
   "hello": "Hello, I’m",
-  "lead": "I build backend services, AI products and web platforms with Python, from the first database table to the running server.",
+  "lead": "I build backend services, AI products and web platforms with Python.",
   "hire": "Contact me",
   "cv": "Download résumé",
   "skip": "Skip to content",
@@ -18,18 +18,18 @@
   "otherLabel": "نسخه‌ی فارسی",
   "social": "Social profiles",
   "aboutSub": "About",
-  "aboutTitle": "A short introduction",
+  "aboutTitle": "Who I am",
   "skillsTitle": "Technologies I work with",
-  "servicesTitle": "What I do",
-  "projSub": "Projects",
-  "projTitle": "Products I have built",
+  "servicesTitle": "Areas of expertise",
+  "projSub": "Portfolio",
+  "projTitle": "My projects",
   "features": "Features",
   "visit": "Open website",
   "expTitle": "Work experience",
   "eduTitle": "Education and research",
   "moreTitle": "Other experience",
   "faqTitle": "Frequently asked questions",
-  "contactTitle": "Get in touch",
+  "contactTitle": "Have an idea in mind?",
   "contactText": "Have a project, a job offer or a question? Write to me here. Your message goes straight to my inbox.",
   "fName": "Your name",
   "fEmail": "Your email",
@@ -50,16 +50,23 @@
   "dropo": "Dropo",
   "nfTitle": "Page not found",
   "nfText": "This address does not exist.",
-  "home": "Back to home"
+  "home": "Back to home",
+  "otherShort": "فا",
+  "prev": "Previous projects",
+  "next": "Next projects"
  },
  "nav": [
+  {
+   "id": "home",
+   "label": "Home"
+  },
   {
    "id": "about",
    "label": "About"
   },
   {
    "id": "services",
-   "label": "Services"
+   "label": "Expertise"
   },
   {
    "id": "projects",
@@ -72,10 +79,6 @@
   {
    "id": "education",
    "label": "Education"
-  },
-  {
-   "id": "faq",
-   "label": "FAQ"
   },
   {
    "id": "contact",
@@ -190,42 +193,41 @@
  ],
  "services": [
   {
-   "icon": "code",
-   "title": "Backend development",
-   "text": "APIs and services with Django and FastAPI, database design, and real-time features."
+   "icon": "l-database",
+   "title": "Backend and data",
+   "text": "APIs, services, databases and data pipelines with Django and FastAPI."
   },
   {
-   "icon": "spark",
-   "title": "AI and agents",
-   "text": "AI agents, chatbots that answer from your documents, Persian OCR and identity verification."
+   "icon": "l-vector",
+   "title": "Artificial intelligence",
+   "text": "AI agents, chatbots that answer from your documents, and Persian OCR."
   },
   {
-   "icon": "data",
-   "title": "Data engineering",
-   "text": "Pipelines that collect and sync data from different sources, plus dashboards for decision-making."
-  },
-  {
-   "icon": "window",
+   "icon": "l-layout",
    "title": "Web platforms",
-   "text": "Complete products with React and Next.js on the front and deployment with Docker and CI/CD."
+   "text": "Complete products with React and Next.js, from design to deployment."
   }
  ],
  "counters": [
   {
    "n": "3+",
-   "label": "Years of experience"
+   "label": "Years of experience",
+   "icon": "l-bolt"
   },
   {
    "n": "8",
-   "label": "Main products"
+   "label": "Main products",
+   "icon": "l-checkmark-circle"
   },
   {
    "n": "4",
-   "label": "Companies"
+   "label": "Companies",
+   "icon": "l-emoji-happy"
   },
   {
    "n": "235",
-   "label": "Templates in Dropo"
+   "label": "Templates in Dropo",
+   "icon": "l-pyramids"
   }
  ],
  "projects": [
@@ -247,7 +249,9 @@
     "Automatic split of each sale between the supplier, the seller and the platform.",
     "Discount codes, text messages, abandoned cart reminders and product feeds for Torob and Emalls.",
     "Built-in blog, hosting and customer chat, based on my earlier products Neblog, Publo and DarChat."
-   ]
+   ],
+   "short": "A website builder similar to WordPress, with a visual editor, 235 ready-made templates, a blog and custom domains.",
+   "img": "img/p-dropo.webp"
   },
   {
    "slug": "putan",
@@ -267,7 +271,9 @@
     "A library of more than 65,000 exercises, foods, recipes and gyms.",
     "Progress and health tracking, connected to smartwatches and fitness bands.",
     "Sports events, challenges and an online shop."
-   ]
+   ],
+   "short": "A LinkedIn for athletes that brings coaches, gyms, training, nutrition and a social network together.",
+   "img": "img/p-putan.webp"
   },
   {
    "slug": "databaseh",
@@ -287,7 +293,9 @@
     "Knowledge extraction from the database, including the meaning of tables and columns and the path of the data.",
     "Query analysis and risk review before execution, with approval for changes to the data.",
     "Sales funnel, cohort and RFM analysis."
-   ]
+   ],
+   "short": "Connects to a database, understands its structure, writes queries and builds dashboards with AI.",
+   "img": "img/p-databaseh.webp"
   },
   {
    "slug": "agent-platform",
@@ -307,7 +315,9 @@
     "AI Node with model routing, API keys, pricing and usage limits, compatible with OpenAI and Anthropic APIs.",
     "Gradual release of new versions and quick return to the previous one.",
     "Python SDK for building agents and TypeScript SDK for using them in other software."
-   ]
+   ],
+   "short": "Reviews the security of each agent’s code, tests it and publishes it in the marketplace.",
+   "img": "img/p-agent-platform.webp"
   },
   {
    "slug": "d-chat",
@@ -326,7 +336,9 @@
     "Document search based on both keywords and meaning.",
     "Ticketing, saved replies, conversation assignment and a help center.",
     "Website widget, WordPress plugin and installation on the company’s own servers."
-   ]
+   ],
+   "short": "Answers customers from company documents and hands the conversation to a support agent when needed.",
+   "img": "img/p-d-chat.webp"
   },
   {
    "slug": "kyc",
@@ -345,7 +357,9 @@
     "Automatic reading of ID card information.",
     "Liveness check by reading a random sentence.",
     "A final score based on all checks, with records kept for review."
-   ]
+   ],
+   "short": "Verifies a person’s identity from an ID card and a short video, and detects fake videos.",
+   "img": "img/p-kyc.webp"
   },
   {
    "slug": "toolek",
@@ -362,7 +376,9 @@
    "features": [
     "Financial, medical and scientific calculators.",
     "A dedicated page for each tool, optimized for search engines."
-   ]
+   ],
+   "short": "Anyone can build a tool with AI or their own code and publish it under their own name.",
+   "img": "img/p-toolek.webp"
   },
   {
    "slug": "bazek",
@@ -379,7 +395,9 @@
    "features": [
     "Game SDK for scores, achievements and player profiles.",
     "Online multiplayer rooms and offline play."
-   ]
+   ],
+   "short": "Game developers create games with AI or their own code, publish them under their own name and reach players.",
+   "img": "img/p-bazek.webp"
   }
  ],
  "jobs": [
@@ -393,7 +411,8 @@
     "Design and develop D-Chat, a customer support system for website chat and messaging apps.",
     "Build backend services with FastAPI and user interfaces with React and Next.js.",
     "Set up CI/CD and deploy the services with Docker and Kubernetes."
-   ]
+   ],
+   "text": "Design and develop Agent Platform, where developers build, test and publish AI agents. Design and develop D-Chat, a customer support system for website chat and messaging apps."
   },
   {
    "title": "Data Engineer and Backend Developer",
@@ -405,7 +424,8 @@
     "Kept data in sync between databases with change data capture (CDC).",
     "Built an internal RAG chatbot that answers questions from company documents and opens Jira tickets.",
     "Automated recurring Excel reports with Python and VBA."
-   ]
+   ],
+   "text": "Built ETL pipelines in Python to collect data from SQL Server, Oracle, MySQL, Excel files and web services. Built an internal RAG chatbot that answers questions from company documents and opens Jira tickets."
   },
   {
    "title": "AI Engineer and Backend Developer",
@@ -417,7 +437,8 @@
     "Developed the backend and AI components of a video identity verification system.",
     "Designed secure APIs for checking financial information and loan eligibility.",
     "Connected the company’s applications to internal and external language models."
-   ]
+   ],
+   "text": "Built a Persian OCR service for ID cards and documents, from the training data to the final API. Developed the backend and AI components of a video identity verification system."
   },
   {
    "title": "Backend Developer, Remote",
@@ -427,7 +448,8 @@
    "items": [
     "Developed and maintained Django services and REST APIs.",
     "Improved database performance and fixed production issues."
-   ]
+   ],
+   "text": "Developed and maintained Django services and REST APIs. Improved database performance and fixed production issues."
   }
  ],
  "edu": [
@@ -435,19 +457,13 @@
    "title": "M.Sc. in Software Engineering",
    "org": "Islamic Azad University, Science and Research Branch",
    "dates": "Sep 2026 – Present",
-   "text": ""
+   "text": "Research interest: AI in healthcare."
   },
   {
    "title": "B.Sc. in Software Engineering",
    "org": "Islamic Azad University, Karaj Branch",
    "dates": "Sep 2021 – Dec 2024",
-   "text": "GPA 17.5 out of 20. Worked as a teaching assistant."
-  },
-  {
-   "title": "Diagnosing Gastric Cancer with Machine Learning",
-   "org": "Research paper",
-   "dates": "",
-   "text": "Machine learning models that analyze metabolomic data to help diagnose the disease and predict its course."
+   "text": "GPA 17.5 out of 20. Worked as a teaching assistant. Research paper: Diagnosing Gastric Cancer with Machine Learning. Machine learning models that analyze metabolomic data to help diagnose the disease and predict its course."
   }
  ],
  "more": [
@@ -602,6 +618,88 @@
    "icon": "coffee",
    "name": "Coffeebede",
    "url": "https://www.coffeebede.com/aminettefagh"
+  }
+ ],
+ "stack": [
+  {
+   "icon": "s-python",
+   "name": "Python"
+  },
+  {
+   "icon": "s-go",
+   "name": "Go"
+  },
+  {
+   "icon": "s-typescript",
+   "name": "TypeScript"
+  },
+  {
+   "icon": "s-django",
+   "name": "Django"
+  },
+  {
+   "icon": "s-fastapi",
+   "name": "FastAPI"
+  },
+  {
+   "icon": "s-react",
+   "name": "React"
+  },
+  {
+   "icon": "s-nextdotjs",
+   "name": "Next.js"
+  },
+  {
+   "icon": "s-postgresql",
+   "name": "PostgreSQL"
+  },
+  {
+   "icon": "s-mongodb",
+   "name": "MongoDB"
+  },
+  {
+   "icon": "s-redis",
+   "name": "Redis"
+  },
+  {
+   "icon": "s-apachecassandra",
+   "name": "Cassandra"
+  },
+  {
+   "icon": "s-microsoftsqlserver",
+   "name": "SQL Server"
+  },
+  {
+   "icon": "s-rabbitmq",
+   "name": "RabbitMQ"
+  },
+  {
+   "icon": "s-langchain",
+   "name": "LangGraph"
+  },
+  {
+   "icon": "s-opencv",
+   "name": "OpenCV"
+  },
+  {
+   "icon": "s-docker",
+   "name": "Docker"
+  },
+  {
+   "icon": "s-kubernetes",
+   "name": "Kubernetes"
+  },
+  {
+   "icon": "s-nginx",
+   "name": "Nginx"
+  },
+  {
+   "icon": "s-linux",
+   "name": "Linux"
+  },
+  {
+   "icon": "s-git",
+   "name": "Git"
   }
  ]
 }

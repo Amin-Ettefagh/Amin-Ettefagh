@@ -10,7 +10,8 @@
 <link rel="alternate" hreflang="fa" href="{{.site}}/fa">
 <link rel="alternate" hreflang="en" href="{{.site}}/en">
 <link rel="alternate" hreflang="x-default" href="{{.site}}/">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="{{url "fonts/inter.woff2"}}">
+{{if eq .lang "en"}}<link rel="preload" as="font" type="font/woff2" crossorigin href="{{url "fonts/opensans.woff2"}}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{url "fonts/montserrat.woff2"}}">{{end}}
 {{if eq .lang "fa"}}<link rel="preload" as="font" type="font/woff2" crossorigin href="{{url "fonts/sahel-400.woff2"}}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="{{url "fonts/sahel-700.woff2"}}">{{end}}
 <link rel="me" href="https://github.com/Amin-Ettefagh">
@@ -30,72 +31,71 @@
 <script type="application/ld+json">{{.jsonld}}</script>
 </head>
 <body>
-<a class="skip" href="#main">{{.ui.skip}}</a>
-<header class="top"><div class="wrap">
-<a class="logo" href="#home" aria-label="{{.ui.name}}"><img src="{{url "img/logo.svg"}}" width="44" height="44" alt=""></a>
-<nav id="nav" aria-label="{{.ui.menu}}">{{range .nav}}<a href="#{{.id}}">{{.label}}</a>{{end}}</nav>
+<a class="skip" href="#about">{{.ui.skip}}</a>
+<i id="top" aria-hidden="true"></i>
+<header id="bar"><div class="wrap">
+<a class="logo" href="#home" aria-label="{{.ui.name}}"><img src="{{url "img/logo.svg"}}" width="50" height="50" alt=""></a>
+<div class="menu"><nav id="nav" aria-label="{{.ui.menu}}">{{range $i,$x := .nav}}<a href="#{{$x.id}}"{{if eq $i 0}} class="on"{{end}}>{{$x.label}}</a>{{end}}</nav>
 <div class="tools">{{template "tools" .}}
-<button id="burger" type="button" aria-label="{{.ui.menu}}" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+<button id="burger" type="button" aria-label="{{.ui.menu}}" aria-expanded="false" aria-controls="nav"><b></b><b></b><b></b></button></div></div>
 </div></header>
-<main id="main">
-<section class="hero" id="home"><div class="wrap">
-<div class="intro"><h1><span>{{.ui.hello}}</span> <strong>{{.ui.name}}</strong></h1>
+<main>
+<section class="hero" id="home"><div class="shape" aria-hidden="true"></div>
+<ul class="side" aria-label="{{.ui.social}}">{{range $i,$s := .social}}{{if lt $i 6}}<li><a href="{{$s.url}}" rel="me noopener" target="_blank" aria-label="{{$s.name}}" data-tip="{{$s.name}}">{{template "i" $s.icon}}</a></li>{{end}}{{end}}<li><a href="#social" aria-label="{{.ui.social}}" data-tip="{{.ui.social}}">{{template "i" "l-more"}}</a></li></ul>
+<div class="wrap"><div class="intro">
+<h1><span>{{.ui.hello}}</span> <strong>{{.ui.name}}</strong></h1>
 <p class="role">{{.ui.role}}</p>
 <p class="lead">{{.ui.lead}}</p>
-<div class="acts"><a class="btn" href="#contact">{{.ui.hire}}</a>{{template "cv" .}}</div>
-<ul class="soc mini" aria-label="{{.ui.social}}">{{range $i,$s := .social}}{{if lt $i 6}}<li><a href="{{$s.url}}" rel="me noopener" target="_blank" aria-label="{{$s.name}}"><svg aria-hidden="true"><use href="{{url "icons.svg"}}#{{$s.icon}}"/></svg></a></li>{{end}}{{end}}</ul></div>
-<div class="photo"><img src="{{url "img/amin-460.webp"}}" srcset="{{url "img/amin-320.webp"}} 320w, {{url "img/amin-460.webp"}} 460w" sizes="(max-width:900px) 260px, 420px" width="460" height="460" alt="{{.ui.name}}, {{.ui.role}}" fetchpriority="high" decoding="async"></div>
+<div class="acts"><a class="btn" href="#contact">{{.ui.hire}}</a>
+<div class="cv"><button class="btn line" id="cv" type="button" aria-expanded="false" aria-controls="cvs">{{.ui.cv}}<svg class="v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<ul id="cvs">{{range .cv}}<li><a href="{{url (printf "cv/%s.pdf" .file)}}" download="{{.file}}.pdf" type="application/pdf">{{.title}}<small>{{.note}}</small></a></li>{{end}}</ul></div></div></div>
+<div class="photo"><img src="{{url "img/hero-600.webp"}}" srcset="{{url "img/hero-360.webp"}} 360w, {{url "img/hero-600.webp"}} 600w, {{url "img/hero-960.webp"}} 960w" sizes="(max-width:991px) 320px, 540px" width="960" height="{{.heroH}}" alt="{{.ui.name}}, {{.ui.role}}" fetchpriority="high"></div>
 </div></section>
 
 <section class="wrap about" id="about">
-<div><p class="sub">{{.ui.aboutSub}}</p><h2>{{.ui.aboutTitle}}</h2>
+<div class="frame rv"><img src="{{url "img/amin-460.webp"}}" width="460" height="460" alt="{{.ui.name}}" loading="lazy" decoding="async"></div>
+<div class="rv"><p class="sub">{{.ui.aboutSub}}</p><h2>{{.ui.aboutTitle}}</h2>
 {{range .about}}<p>{{.}}</p>{{end}}
-<dl class="facts">{{range .facts}}<div><dt>{{.k}}</dt><dd>{{.v}}</dd></div>{{end}}</dl></div>
-<div class="skills"><h3>{{.ui.skillsTitle}}</h3>
-<dl>{{range .skills}}<div><dt>{{.k}}</dt><dd dir="ltr">{{range .v}}<span>{{.}}</span>{{end}}</dd></div>{{end}}</dl></div>
+<h3>{{.ui.skillsTitle}}</h3>
+<ul class="stack">{{range .stack}}<li data-tip="{{.name}}">{{template "i" .icon}}<span class="sr">{{.name}}</span></li>{{end}}</ul></div>
 </section>
 
 <section class="gray" id="services"><div class="wrap"><h2 class="mid">{{.ui.servicesTitle}}</h2>
-<ul class="serv">{{range .services}}<li class="card"><span class="ico">{{template "icon" .icon}}</span><h3>{{.title}}</h3><p>{{.text}}</p></li>{{end}}</ul></div></section>
+<ul class="serv">{{range .services}}<li class="rv"><span class="ico">{{template "i" .icon}}</span><h3>{{.title}}</h3><p>{{.text}}</p></li>{{end}}</ul></div></section>
 
 <section class="wrap" id="projects"><p class="sub">{{.ui.projSub}}</p><h2>{{.ui.projTitle}}</h2>
-<div class="proj">{{range .projects}}
-<article id="{{.slug}}">{{template "art" .art}}
+<ul class="proj" id="proj" tabindex="0" aria-label="{{.ui.projTitle}}">{{range .projects}}
+<li id="{{.slug}}">{{if .url}}<a href="{{.url}}" rel="noopener" target="_blank" tabindex="-1" aria-hidden="true">{{end}}<img src="{{url .img}}" srcset="{{url (printf "img/p-%s-400.webp" .slug)}} 400w, {{url .img}} 700w" sizes="(max-width:767px) 86vw, 350px" width="700" height="700" alt="{{.name}}" loading="lazy" decoding="async">{{if .url}}</a>{{end}}
 <h3>{{if .url}}<a href="{{.url}}" rel="noopener" target="_blank">{{.name}}</a>{{else}}{{.name}}{{end}}</h3>
-<p class="kind">{{.sub}}</p><p>{{.text}}</p>
-{{if .features}}<details><summary>{{$.ui.features}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul>{{range .features}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
-<p class="tags" dir="ltr">{{range .tech}}<span>{{.}}</span>{{end}}</p></article>{{end}}</div></section>
+<p class="kind">{{.sub}}</p><p>{{.short}}</p></li>{{end}}</ul>
+<div class="arrows"><button type="button" data-go="-1" aria-label="{{.ui.prev}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" data-go="1" aria-label="{{.ui.next}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div></section>
 
-<section class="gray count"><dl class="wrap">{{range .counters}}<div><dt>{{.label}}</dt><dd>{{.n}}</dd></div>{{end}}</dl></section>
+<section class="gray count"><dl class="wrap">{{range .counters}}<div class="rv">{{template "i" .icon}}<dt>{{.label}}</dt><dd>{{.n}}</dd></div>{{end}}</dl></section>
 
 <section class="wrap" id="experience"><h2 class="mid">{{.ui.expTitle}}</h2>{{template "timeline" .tlJobs}}</section>
 
 <section class="wrap" id="education"><h2 class="mid">{{.ui.eduTitle}}</h2>{{template "timeline" .tlEdu}}</section>
 
-<section class="wrap" id="more"><h2 class="mid">{{.ui.moreTitle}}</h2>
-<ul class="more">{{range .more}}<li class="card"><h3>{{.title}}</h3><p class="org">{{.org}}{{with .dates}} <span class="date">{{.}}</span>{{end}}</p><p>{{.text}}</p></li>{{end}}</ul></section>
+<section class="wrap" id="more"><h2 class="mid">{{.ui.moreTitle}}</h2>{{template "timeline" .tlMore}}</section>
 
 <section class="gray" id="faq"><div class="wrap slim"><h2 class="mid">{{.ui.faqTitle}}</h2>
-{{range $i,$x := .faq}}<details class="card"{{if eq $i 0}} open{{end}}><summary><h3>{{$x.q}}</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>{{$x.a}}</p></details>{{end}}</div></section>
+{{range $i,$x := .faq}}<div class="qa"><h3><button type="button" aria-expanded="false" aria-controls="a{{$i}}">{{$x.q}}<svg class="v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3><div class="ans" id="a{{$i}}"><div><p>{{$x.a}}</p></div></div></div>{{end}}</div></section>
 
-<section class="wrap contact" id="contact">
+<section class="contact" id="contact"><div class="wrap"><div class="cta">
 <div><h2>{{.ui.contactTitle}}</h2><p>{{.ui.contactText}}</p>
-<address><p><b>{{.ui.emailL}}</b><a href="mailto:contact@aminettefagh.ir" dir="ltr">contact@aminettefagh.ir</a></p>
-<p><b>{{.ui.phoneL}}</b><a href="tel:+989365105719" dir="ltr">+98 936 510 5719</a></p>
-<p><b>{{.ui.addressL}}</b><span>{{.ui.address}}</span></p></address></div>
-<form id="form" class="card" method="post" action="/api/contact" data-ok="{{.ui.fOk}}" data-invalid="{{.ui.fBad}}" data-limit="{{.ui.fLimit}}" data-error="{{.ui.fErr}}" data-sending="{{.ui.fSending}}">
+<address><a href="mailto:contact@aminettefagh.ir">{{template "i" "l-envelope"}}<bdi dir="ltr">contact@aminettefagh.ir</bdi></a>
+<a href="tel:+989365105719">{{template "i" "l-phone"}}<bdi dir="ltr">+98 936 510 5719</bdi></a>
+<span>{{template "i" "l-map-marker"}}{{.ui.address}}</span></address></div>
+<form id="form" method="post" action="/api/contact" data-ok="{{.ui.fOk}}" data-invalid="{{.ui.fBad}}" data-limit="{{.ui.fLimit}}" data-error="{{.ui.fErr}}" data-sending="{{.ui.fSending}}">
 <input type="hidden" name="lang" value="{{.lang}}">
-<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<label>{{.ui.fName}}<input name="name" required maxlength="100" autocomplete="name"></label>
-<label>{{.ui.fEmail}}<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"></label>
-<label>{{.ui.fMsg}}<textarea name="message" required maxlength="5000" rows="5"></textarea></label>
+<div class="sr" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label><span class="sr">{{.ui.fName}}</span><input name="name" required maxlength="100" autocomplete="name" placeholder="{{.ui.fName}}"></label>
+<label><span class="sr">{{.ui.fEmail}}</span><input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="{{.ui.fEmail}}"></label>
+<label><span class="sr">{{.ui.fMsg}}</span><textarea name="message" required maxlength="5000" rows="4" placeholder="{{.ui.fMsg}}"></textarea></label>
 <button class="btn" type="submit">{{.ui.fSend}}</button><p id="status" role="status"></p></form>
-</section>
+</div></div></section>
 </main>
-<footer><div class="wrap">
-<h2>{{.ui.findMe}}</h2>
-<ul class="soc">{{range .social}}<li><a href="{{.url}}" rel="me noopener" target="_blank"><svg aria-hidden="true"><use href="{{url "icons.svg"}}#{{.icon}}"/></svg>{{.name}}</a></li>{{end}}</ul>
-<div class="end"><p>{{.ui.rights}}</p><p>{{.ui.design}} <a href="https://dropo.ir" rel="noopener" target="_blank">{{.ui.dropo}}</a></p></div>
-</div></footer>
+<footer id="social"><ul class="wrap" aria-label="{{.ui.social}}">{{range .social}}<li><a href="{{.url}}" rel="me noopener" target="_blank" aria-label="{{.name}}" data-tip="{{.name}}">{{template "i" .icon}}</a></li>{{end}}</ul>
+<div class="end"><p class="wrap"><span>{{.ui.rights}}</span><span>{{.ui.design}} <a href="https://dropo.ir" rel="noopener" target="_blank">{{.ui.dropo}}</a></span></p></div></footer>
 <script>{{.app}}</script>
 </body></html>

@@ -25,7 +25,10 @@ import (
 //go:embed content static web
 var files embed.FS
 
-const lastModified = "2027-01-01"
+const (
+	lastModified = "2027-01-01"
+	heroHeight   = 1018
+)
 
 var (
 	site  = strings.TrimSuffix(env("SITE_URL", "https://aminettefagh.ir"), "/")
@@ -139,9 +142,11 @@ func newServer() *server {
 	}
 
 	head, app, css := bytes.TrimSpace(read("web/head.js")), bytes.TrimSpace(read("web/app.js")), read("web/style.css")
-	for _, f := range []string{"inter", "sahel-400", "sahel-700"} {
+	for _, f := range []string{"opensans", "montserrat", "sahel-400", "sahel-700"} {
 		css = bytes.ReplaceAll(css, []byte("{{"+f+"}}"), []byte(url("fonts/"+f+".woff2")))
 	}
+	css = bytes.ReplaceAll(css, []byte("{{map}}"), []byte(url("img/shape.webp")))
+	css = bytes.ReplaceAll(css, []byte("{{wave}}"), []byte(url("img/shape-2.webp")))
 	css = minify(css)
 	hash := func(b []byte) string { return "'sha256-" + base64.StdEncoding.EncodeToString(sha(b)) + "'" }
 	s.csp = "default-src 'none'; script-src " + hash(head) + " " + hash(app) + "; style-src " + hash(css) +
@@ -164,9 +169,10 @@ func newServer() *server {
 		ld, err := json.Marshal(structuredData(l, c))
 		check(err)
 		c["otherLang"], c["site"] = langs[1-i], site
-		for k, src := range map[string]string{"tlJobs": "jobs", "tlEdu": "edu"} {
+		for k, src := range map[string]string{"tlJobs": "jobs", "tlEdu": "edu", "tlMore": "more"} {
 			c[k] = map[string]any{"lang": l, "items": c[src]}
 		}
+		c["heroH"] = heroHeight
 		c["css"], c["head"], c["app"], c["jsonld"] = template.CSS(css), template.JS(head), template.JS(app), template.JS(ld)
 		for name, dst := range map[string]map[string]*asset{"page.html": s.pages, "404.html": s.notFound} {
 			var buf bytes.Buffer
@@ -178,6 +184,7 @@ func newServer() *server {
 	s.root["/sitemap.xml"] = newAsset(sitemap(), "application/xml; charset=utf-8")
 	s.root["/llms.txt"] = newAsset(llms(all), "text/plain; charset=utf-8")
 	s.root["/site.webmanifest"] = newAsset([]byte(`{"name":"Amin Ettefagh","short_name":"Amin","start_url":"/","display":"browser","background_color":"#0c0d10","theme_color":"#0c0d10","icons":[{"src":"/static/img/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/static/img/icon-512.png","sizes":"512x512","type":"image/png"}]}`), "application/manifest+json")
+	s.root["/b8dafe1a9247359ee43e8b5722df7bc0.txt"] = newAsset([]byte("b8dafe1a9247359ee43e8b5722df7bc0"), "text/plain; charset=utf-8") // IndexNow key (Bing, Yandex)
 	s.root["/favicon.ico"] = s.static["img/favicon.ico"]
 	return s
 }
@@ -242,7 +249,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	case "/fa", "/en":
 		h.Set("Content-Language", p[1:])
-		s.pages[p[1:]].serve(w, r, 200, "public, max-age=300, stale-while-revalidate=86400")
+		s.pages[p[1:]].serve(w, r, 200, "public, max-age=300, stale-while-revalidate=86400, no-transform")
 		return
 	case "/fa/", "/en/":
 		http.Redirect(w, r, p[:3], http.StatusMovedPermanently)
