@@ -122,10 +122,11 @@ type server struct {
 	csp                           string
 	geo                           *geo
 	mail                          *mailer
+	countries                     []country
 }
 
 func newServer() *server {
-	s := &server{pages: map[string]*asset{}, notFound: map[string]*asset{}, static: map[string]*asset{}, root: map[string]*asset{}, geo: newGeo(), mail: newMailer()}
+	s := &server{pages: map[string]*asset{}, notFound: map[string]*asset{}, static: map[string]*asset{}, root: map[string]*asset{}, geo: newGeo(), mail: newMailer(), countries: loadCountries()}
 	check(fs.WalkDir(files, "static", func(p string, d fs.DirEntry, err error) error {
 		if err == nil && !d.IsDir() {
 			s.static[strings.TrimPrefix(p, "static/")] = newAsset(read(p), ctype(p))
@@ -147,6 +148,7 @@ func newServer() *server {
 	}
 	css = bytes.ReplaceAll(css, []byte("{{map}}"), []byte(url("img/shape.webp")))
 	css = bytes.ReplaceAll(css, []byte("{{wave}}"), []byte(url("img/shape-2.webp")))
+	css = bytes.ReplaceAll(css, []byte("{{flags}}"), []byte(url("img/flags.webp")))
 	css = minify(css)
 	hash := func(b []byte) string { return "'sha256-" + base64.StdEncoding.EncodeToString(sha(b)) + "'" }
 	s.csp = "default-src 'none'; script-src " + hash(head) + " " + hash(app) + "; style-src " + hash(css) +
@@ -172,7 +174,7 @@ func newServer() *server {
 		for k, src := range map[string]string{"tlJobs": "jobs", "tlEdu": "edu", "tlMore": "more"} {
 			c[k] = map[string]any{"lang": l, "items": c[src]}
 		}
-		c["heroH"] = heroHeight
+		c["heroH"], c["sorted"] = heroHeight, byName(s.countries, l)
 		c["css"], c["head"], c["app"], c["jsonld"] = template.CSS(css), template.JS(head), template.JS(app), template.JS(ld)
 		for name, dst := range map[string]map[string]*asset{"page.html": s.pages, "404.html": s.notFound} {
 			var buf bytes.Buffer
@@ -232,6 +234,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 	h.Set("Cross-Origin-Opener-Policy", "same-origin")
 	p := r.URL.Path
+	if p == "/api/country" {
+		s.where(w, r)
+		return
+	}
 	if p == "/api/contact" {
 		s.contact(w, r)
 		return

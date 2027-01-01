@@ -86,11 +86,16 @@
 <address><a href="mailto:contact@aminettefagh.ir">{{template "i" "l-envelope"}}<bdi dir="ltr">contact@aminettefagh.ir</bdi></a>
 <a href="tel:+989365105719">{{template "i" "l-phone"}}<bdi dir="ltr">+98 936 510 5719</bdi></a>
 <span>{{template "i" "l-map-marker"}}{{.ui.address}}</span></address></div>
-<form id="form" method="post" action="/api/contact" data-ok="{{.ui.fOk}}" data-invalid="{{.ui.fBad}}" data-limit="{{.ui.fLimit}}" data-error="{{.ui.fErr}}" data-sending="{{.ui.fSending}}">
+<form id="form" method="post" action="/api/contact" data-ok="{{.ui.fOk}}" data-invalid="{{.ui.fBad}}" data-contact="{{.ui.fContact}}" data-email="{{.ui.fBadEmail}}" data-phone="{{.ui.fBadPhone}}" data-limit="{{.ui.fLimit}}" data-error="{{.ui.fErr}}" data-sending="{{.ui.fSending}}">
 <input type="hidden" name="lang" value="{{.lang}}">
 <div class="sr" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <label><span class="sr">{{.ui.fName}}</span><input name="name" required maxlength="100" autocomplete="name" placeholder="{{.ui.fName}}"></label>
-<label><span class="sr">{{.ui.fEmail}}</span><input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="{{.ui.fEmail}}"></label>
+<label><span class="sr">{{.ui.fEmail}}</span><input name="email" type="email" maxlength="200" autocomplete="email" placeholder="{{.ui.fEmail}}" aria-describedby="either"></label>
+<div class="tel" dir="ltr"><select name="country" aria-label="{{.ui.fCode}}" autocomplete="country">{{if eq .lang "en"}}<option value="">{{.ui.fCode}}</option>{{end}}{{$fa := eq .lang "fa"}}{{range .sorted}}<option value="{{.ISO}}"{{if and $fa (eq .ISO "IR")}} selected{{end}} data-d="{{.Dial}}" data-t="{{.Trunk}}" data-l="{{range $i,$n := .Len}}{{if $i}},{{end}}{{$n}}{{end}}" data-e="{{.Ex}}" data-f="{{.Flag}}"{{if .Main}} data-m{{end}} data-k="{{if $fa}}{{.EN}}{{else}}{{.FA}}{{end}}">{{if $fa}}{{.FA}}{{else}}{{.EN}}{{end}} (+{{.Dial}})</option>{{end}}</select>
+<button type="button" id="cc" hidden aria-haspopup="listbox" aria-expanded="false" aria-controls="pick"><i class="flag"></i><b></b><svg class="v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<input name="phone" type="tel" maxlength="60" autocomplete="tel-national" placeholder="{{.ui.fPhone}}" aria-label="{{.ui.fPhone}}" aria-describedby="either">
+<div id="pick" dir="{{.dir}}" hidden><input id="ccq" type="text" role="combobox" aria-expanded="true" aria-controls="ccl" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="{{.ui.fSearch}}" aria-label="{{.ui.fSearch}}"><ul id="ccl" role="listbox" aria-label="{{.ui.fCode}}"></ul><p hidden>{{.ui.fNone}}</p></div></div>
+<p class="hint" id="either">{{.ui.fEither}}</p>
 <label><span class="sr">{{.ui.fMsg}}</span><textarea name="message" required maxlength="5000" rows="4" placeholder="{{.ui.fMsg}}"></textarea></label>
 <button class="btn" type="submit">{{.ui.fSend}}</button><p id="status" role="status"></p></form>
 </div></div></section>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
@@ -53,14 +54,16 @@ func (m *mailer) allow(key string, max int) bool {
 	return true
 }
 
-func (m *mailer) message(name, email, text, lang, ip string) []byte {
+func (m *mailer) message(name, email, phone, text, lang, ip string) []byte {
 	id := make([]byte, 12)
 	rand.Read(id)
 	var b bytes.Buffer
 	h := func(k, v string) { fmt.Fprintf(&b, "%s: %s\r\n", k, v) }
 	h("From", (&mail.Address{Name: name, Address: m.from}).String())
 	h("To", m.to)
-	h("Reply-To", (&mail.Address{Name: name, Address: email}).String())
+	if email != "" {
+		h("Reply-To", (&mail.Address{Name: name, Address: email}).String())
+	}
 	h("Subject", mime.BEncoding.Encode("utf-8", "Website message from "+name))
 	h("Date", time.Now().Format(time.RFC1123Z))
 	h("Message-ID", "<"+hex.EncodeToString(id)+"@aminettefagh.ir>")
@@ -68,7 +71,7 @@ func (m *mailer) message(name, email, text, lang, ip string) []byte {
 	h("Content-Type", "text/plain; charset=utf-8")
 	h("Content-Transfer-Encoding", "base64")
 	b.WriteString("\r\n")
-	body := base64.StdEncoding.EncodeToString(fmt.Appendf(nil, "%s\r\n\r\n--\r\nName: %s\r\nEmail: %s\r\nPage: %s/%s\r\nIP: %s\r\n", text, name, email, site, lang, ip))
+	body := base64.StdEncoding.EncodeToString(fmt.Appendf(nil, "%s\r\n\r\n--\r\nName: %s\r\nEmail: %s\r\nPhone: %s\r\nPage: %s/%s\r\nIP: %s\r\n", text, name, cmp.Or(email, "-"), cmp.Or(phone, "-"), site, lang, ip))
 	for len(body) > 76 {
 		b.WriteString(body[:76] + "\r\n")
 		body = body[76:]
@@ -121,10 +124,13 @@ func oneLine(s string) string {
 	}, s))
 }
 
-func valid(name, email, text string) bool {
+func validEmail(email string) bool {
 	a, err := mail.ParseAddress(email)
-	return err == nil && a.Address == email && strings.Contains(email[strings.LastIndex(email, "@"):], ".") && len(email) <= 200 &&
-		name != "" && text != "" && utf8.ValidString(name+text) && utf8.RuneCountInString(name) <= 100 && utf8.RuneCountInString(text) <= 5000
+	return err == nil && a.Address == email && strings.Contains(email[strings.LastIndex(email, "@"):], ".") && len(email) <= 200
+}
+
+func validText(name, text string) bool {
+	return name != "" && text != "" && utf8.ValidString(name+text) && utf8.RuneCountInString(name) <= 100 && utf8.RuneCountInString(text) <= 5000
 }
 
 // contact answers JSON to the page's script and redirects plain form posts, so the form also works without JavaScript.
@@ -165,19 +171,42 @@ func (s *server) contact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name, email, text := oneLine(f.Get("name")), strings.TrimSpace(f.Get("email")), strings.TrimSpace(f.Get("message"))
-	if !valid(name, email, text) {
-		reply(http.StatusBadRequest, "invalid")
-		return
+	tel, number := strings.TrimSpace(f.Get("phone")), ""
+	if tel != "" && len(tel) <= 60 {
+		if n, c := phone(s.countries, f.Get("country"), tel); n != "" {
+			number = n + " (" + c.EN + ")"
+		}
+	}
+	// an email address or a phone number is enough; whatever is filled in must be right
+	for _, x := range []struct {
+		bad  bool
+		code string
+	}{{!validText(name, text), "invalid"}, {email == "" && tel == "", "contact"}, {email != "" && !validEmail(email), "email"}, {tel != "" && number == "", "phone"}} {
+		if x.bad {
+			reply(http.StatusBadRequest, x.code)
+			return
+		}
 	}
 	ip := clientIP(r)
 	if !s.mail.allow(ip, 5) || !s.mail.allow("all", 60) {
 		reply(http.StatusTooManyRequests, "limit")
 		return
 	}
-	if err := s.mail.send(s.mail.message(name, email, text, lang, ip)); err != nil {
+	if err := s.mail.send(s.mail.message(name, email, number, text, lang, ip)); err != nil {
 		log.Printf("contact: delivery failed: %v", err)
 		reply(http.StatusBadGateway, "error")
 		return
 	}
 	reply(http.StatusOK, "ok")
+}
+
+// where tells the form which country to preselect.
+func (s *server) where(w http.ResponseWriter, r *http.Request) {
+	iso := r.Header.Get("CF-IPCountry")
+	if iso == "" && s.geo.iran(r) {
+		iso = "IR"
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"country": iso})
 }

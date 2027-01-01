@@ -8,6 +8,7 @@ One small Go program holds everything: the two pages are rendered once at start-
 | --- | --- |
 | `content/fa.json`, `content/en.json` | All texts, projects, jobs and links |
 | `content/ir4.txt`, `content/ir6.txt` | Iranian IP ranges (ipdeny.com), used for the default language |
+| `content/countries.json`, `static/img/flags.webp` | Dial codes and number lengths ([libphonenumber](https://github.com/google/libphonenumber)), flags ([flag-icons](https://github.com/lipis/flag-icons)) |
 | `web/` | Page templates, CSS and JavaScript |
 | `static/` | Images, fonts and résumé PDFs |
 | `deploy/nginx.conf` | nginx virtual host |

@@ -36,8 +36,8 @@
   "fMsg": "Your message",
   "fSend": "Send message",
   "fSending": "Sending…",
-  "fOk": "Your message was sent. I will reply by email.",
-  "fBad": "Please enter your name, a valid email and a message.",
+  "fOk": "Your message was sent. I will get back to you soon.",
+  "fBad": "Please enter your name and a message.",
   "fLimit": "Too many messages. Please try again later.",
   "fErr": "The message could not be sent. Please email me directly.",
   "emailL": "Email",
@@ -53,7 +53,15 @@
   "home": "Back to home",
   "otherShort": "فا",
   "prev": "Previous projects",
-  "next": "Next projects"
+  "next": "Next projects",
+  "fPhone": "Phone number",
+  "fEither": "Email or phone number, one of them is enough.",
+  "fCode": "Country code",
+  "fSearch": "Search country or code",
+  "fNone": "No country found",
+  "fContact": "Please enter an email address or a phone number.",
+  "fBadEmail": "This email address is not complete.",
+  "fBadPhone": "Please check the country code and the phone number."
  },
  "nav": [
   {

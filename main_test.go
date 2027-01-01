@@ -188,7 +188,7 @@ func TestContact(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("no message")
 	}
-	for _, c := range [][]string{{"email", "bad"}, {"email", "a@b"}, {"email", "x@y.z, q@w.e"}, {"name", " "}, {"message", ""}, {"message", strings.Repeat("a", 5001)}} {
+	for _, c := range [][]string{{"email", "bad"}, {"email", "a@b"}, {"email", "x@y.z, q@w.e"}, {"email", ""}, {"email", "", "phone", "123", "country", "IR"}, {"phone", "9365105719"}, {"phone", "call me", "country", "IR"}, {"name", " "}, {"message", ""}, {"message", strings.Repeat("a", 5001)}} {
 		if w := post(s, "1.1.1.2", ok, c...); w.Code != 400 {
 			t.Errorf("%.40v: %d", c, w.Code)
 		}
@@ -210,5 +210,43 @@ func TestContact(t *testing.T) {
 	s.mail.addr = "127.0.0.1:1"
 	if w := post(s, "1.1.1.6", ok); w.Code != 502 {
 		t.Error("mail server down", w.Code)
+	}
+}
+
+func TestContactPhoneOnly(t *testing.T) {
+	s := newServer()
+	addr, got := fakeSMTP(t)
+	s.mail.addr = addr
+	if w := post(s, "2.2.2.2", "http://example.com", "email", "", "phone", "۰۹۱۲ ۳۴۵ ۶۷۸۹", "country", "IR"); w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
+	}
+	head, body, _ := strings.Cut(<-got, "\r\n\r\n")
+	text, _ := base64.StdEncoding.DecodeString(strings.ReplaceAll(body, "\r\n", ""))
+	if strings.Contains(head, "Reply-To") || !strings.Contains(string(text), "Phone: +989123456789 (Iran)") {
+		t.Errorf("message:\n%s\n%s", head, text)
+	}
+}
+
+func TestPhone(t *testing.T) {
+	list := loadCountries()
+	for _, c := range [][4]string{
+		{"IR", "0912 345 6789", "+989123456789", "IR"}, {"IR", "9123456789", "+989123456789", "IR"}, {"IR", "+98 (0)912-345-6789", "+989123456789", "IR"},
+		{"", "00989123456789", "+989123456789", "IR"}, {"", "9123456789", "", ""}, {"IR", "912345678", "", ""}, {"IR", "0912345678", "", ""},
+		{"IR", "+1 201 555 0123", "+12015550123", "US"}, {"CA", "+1 506 234 5678", "+15062345678", "CA"}, {"US", "1 201 555 0123", "+12015550123", "US"},
+		{"IT", "06 1234 5678", "+390612345678", "IT"}, {"RU", "8 912 345 67 89", "+79123456789", "RU"}, {"HU", "06 20 123 4567", "+36201234567", "HU"},
+		{"GB", "07400 123456", "+447400123456", "GB"}, {"XX", "1", "", ""}, {"IR", "+", "", ""}, {"IR", "0912x3456789", "", ""},
+	} {
+		if n, got := phone(list, c[0], c[1]); n != c[2] || got.ISO != c[3] {
+			t.Errorf("%q: %q %q", c, n, got.ISO)
+		}
+	}
+	// every country accepts its own example, typed with and without the trunk prefix and with the dial code
+	for _, c := range list {
+		want := "+" + c.Dial + digits(c.Ex)
+		for _, in := range []string{c.Ex, c.Trunk + " " + c.Ex, "+" + c.Dial + " " + c.Ex} {
+			if n, _ := phone(list, c.ISO, in); n != want {
+				t.Errorf("%s %q: %q, want %q", c.ISO, in, n, want)
+			}
+		}
 	}
 }
