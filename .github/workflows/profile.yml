@@ -1,0 +1,45 @@
+name: Profile
+
+# Keeps the profile page alive: redraws the images once a day and plays the moves visitors send as issues.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: profile
+
+jobs:
+  update:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'c4|')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Play the open moves
+        run: python3 profile/game/play.py play
+      - name: Redraw the images
+        if: github.event_name != 'issues'
+        run: python3 profile/build.py --live
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md profile
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(profile): refresh"
+          git pull --rebase
+          git push
+      - name: Answer the players
+        run: python3 profile/game/play.py reply

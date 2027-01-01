@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develope]
+    paths-ignore: ["**.md", "profile/svg/**", "profile/src/**", "profile/game/state.json"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+  profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 profile/game/test_play.py
+      - run: python3 profile/build.py
